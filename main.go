@@ -2,50 +2,50 @@ package main
 
 import (
 	"flag"
-	"fmt"
-	"os"
+	"log"
 	"sunshinedb/engine"
+	"sunshinedb/execution"
+)
+
+var (
+	logFile    = flag.String("log", "sunshine.log", "transaction log file")
+	serverMode = flag.Bool("server", false, "start HTTP server")
+	port       = flag.Int("port", 1416, "server port")
+	loadFile   = flag.String("load", "", "load .sun file on startup")
+	loadDir    = flag.String("load-dir", "", "load all .sun files from directory")
 )
 
 func main() {
-	// Define command line flags
-	serverMode := flag.Bool("server", false, "Run in server mode on port 1416")
-	port := flag.Int("port", 1416, "Server port (default: 1416)")
-	loadFile := flag.String("load", "", "Load and execute a .sun file")
-	loadDir := flag.String("load-dir", "", "Load all .sun files from a directory")
 	flag.Parse()
 
-	// Initialize database
 	db := engine.NewDatabase()
+	exec := execution.NewExecutor(db)
 
-	// Handle file loading
-	if *loadFile != "" || *loadDir != "" {
+	txLog := engine.NewTransactionLog(db, exec, *logFile)
+	if err := txLog.Init(); err != nil {
+		log.Fatalf("Failed to initialize transaction log: %v", err)
+	}
+
+	if *loadFile != "" {
 		loader := engine.NewFileLoader(db)
-
-		if *loadFile != "" {
-			if err := loader.LoadFile(*loadFile); err != nil {
-				fmt.Printf("Error loading file: %v\n", err)
-				os.Exit(1)
-			}
+		if err := loader.LoadFile(*loadFile); err != nil {
+			log.Printf("Failed to load file %s: %v", *loadFile, err)
 		}
-
-		if *loadDir != "" {
-			if err := loader.LoadDirectory(*loadDir); err != nil {
-				fmt.Printf("Error loading directory: %v\n", err)
-				os.Exit(1)
-			}
+	}
+	if *loadDir != "" {
+		loader := engine.NewFileLoader(db)
+		if err := loader.LoadDirectory(*loadDir); err != nil {
+			log.Printf("Failed to load directory %s: %v", *loadDir, err)
 		}
 	}
 
-	// Run server or REPL
 	if *serverMode {
-		server := engine.NewServer(db, *port)
-		if err := server.Start(); err != nil {
-			fmt.Printf("Server error: %v\n", err)
-			os.Exit(1)
+		srv := engine.NewServer(db, *port)
+		if err := srv.Start(); err != nil {
+			log.Fatalf("Server error: %v", err)
 		}
 	} else {
-		repl := engine.NewREPL(db)
+		repl := engine.NewREPL(db, txLog)
 		repl.Start()
 	}
 }

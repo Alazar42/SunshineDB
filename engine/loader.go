@@ -21,22 +21,17 @@ func NewFileLoader(db *Database) *FileLoader {
 	}
 }
 
-// LoadFile reads and executes a .sun file
 func (fl *FileLoader) LoadFile(filePath string) error {
-	// Check if file has .sun extension
 	if !strings.HasSuffix(strings.ToLower(filePath), ".sun") {
 		return fmt.Errorf("invalid file type: expected .sun file, got %s", filePath)
 	}
 
-	// Read file content
 	content, err := os.ReadFile(filePath)
 	if err != nil {
 		return fmt.Errorf("failed to read file: %v", err)
 	}
 
-	// Split into individual commands
 	commands := strings.Split(string(content), ";")
-
 	fmt.Printf("Loading %s...\n", filepath.Base(filePath))
 	executedCount := 0
 
@@ -45,8 +40,6 @@ func (fl *FileLoader) LoadFile(filePath string) error {
 		if cmd == "" {
 			continue
 		}
-
-		// Execute query
 		if err := fl.executeQuery(cmd); err != nil {
 			fmt.Printf("Error executing command: %v\n", err)
 			continue
@@ -58,7 +51,6 @@ func (fl *FileLoader) LoadFile(filePath string) error {
 	return nil
 }
 
-// LoadAllSunFiles loads all .sun files in a directory
 func (fl *FileLoader) LoadDirectory(dirPath string) error {
 	files, err := os.ReadDir(dirPath)
 	if err != nil {
@@ -81,7 +73,6 @@ func (fl *FileLoader) LoadDirectory(dirPath string) error {
 			return err
 		}
 	}
-
 	return nil
 }
 
@@ -100,9 +91,9 @@ func (fl *FileLoader) executeQuery(input string) error {
 		return fmt.Errorf("parse error: %v", err)
 	}
 
-	if err := fl.executor.Execute(stmt); err != nil {
+	_, err = fl.executor.Execute(stmt) // ignore result, only check error
+	if err != nil {
 		return fmt.Errorf("execution error: %v", err)
 	}
-
 	return nil
 }

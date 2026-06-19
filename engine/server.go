@@ -157,10 +157,8 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Remove trailing semicolon
 	query = strings.TrimSuffix(query, ";")
 
-	// Parse and execute
 	lexer := parser.NewLexer(query)
 	p := parser.NewParser(lexer)
 
@@ -174,7 +172,8 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := s.executor.Execute(stmt); err != nil {
+	_, err = s.executor.Execute(stmt)
+	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(w).Encode(QueryResponse{
 			Success: false,

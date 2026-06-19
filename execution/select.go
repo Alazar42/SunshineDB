@@ -4,19 +4,17 @@ import (
 	"fmt"
 	"sunshinedb/parser"
 	"sunshinedb/storage"
-	"sunshinedb/utils"
 )
 
-func (e *Executor) ExecuteSelect(stmt *parser.SelectStmt) error {
+func (e *Executor) ExecuteSelect(stmt *parser.SelectStmt) (Result, error) {
 	table, exists := e.db.GetTable(stmt.TableName)
 	if !exists {
-		return storage.ErrTableNotFound
+		return Result{}, storage.ErrTableNotFound
 	}
 
 	schema := table.GetSchema()
 	rows := table.SelectAll()
 
-	// Determine which columns to display
 	var columnIndices []int
 	var columnNames []string
 
@@ -29,30 +27,31 @@ func (e *Executor) ExecuteSelect(stmt *parser.SelectStmt) error {
 		for _, colName := range stmt.Columns {
 			idx := schema.GetColumnIndex(colName)
 			if idx == -1 {
-				return fmt.Errorf("column '%s' not found", colName)
+				return Result{}, fmt.Errorf("column '%s' not found", colName)
 			}
 			columnIndices = append(columnIndices, idx)
 			columnNames = append(columnNames, colName)
 		}
 	}
 
-	// Create and populate table
-	table_printer := utils.NewTablePrinter(columnNames)
-
-	// Add rows to table
+	// Build data for the printer
+	dataRows := make([][]string, 0, len(rows))
 	for _, row := range rows {
-		var rowData []string
-		for _, idx := range columnIndices {
-			val := row.GetValue(idx)
-			rowData = append(rowData, fmt.Sprintf("%v", val))
+		rowData := make([]string, len(columnIndices))
+		for i, idx := range columnIndices {
+			rowData[i] = fmt.Sprintf("%v", row.GetValue(idx))
 		}
-		table_printer.AddRow(rowData)
+		dataRows = append(dataRows, rowData)
 	}
 
-	fmt.Println()
-	table_printer.Print()
-	fmt.Println()
-	utils.PrintRowCount(len(rows))
-
-	return nil
+	return Result{
+		RowsAffected: len(rows),
+		Data: struct {
+			Headers []string
+			Rows    [][]string
+		}{
+			Headers: columnNames,
+			Rows:    dataRows,
+		},
+	}, nil
 }
