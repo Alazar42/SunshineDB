@@ -1,0 +1,17 @@
+-- SunshineDB SQL File (.sun)
+-- Example 2: E-commerce products table
+
+-- Create products table
+CREATE TABLE products (product_id INT, name TEXT, category TEXT, price INT, stock INT);
+
+-- Insert product data
+INSERT INTO products VALUES (101, 'Laptop', 'Electronics', 999, 15);
+INSERT INTO products VALUES (102, 'Mouse', 'Electronics', 25, 150);
+INSERT INTO products VALUES (103, 'Keyboard', 'Electronics', 75, 80);
+INSERT INTO products VALUES (104, 'Monitor', 'Electronics', 299, 20);
+INSERT INTO products VALUES (105, 'USB Cable', 'Accessories', 10, 500);
+INSERT INTO products VALUES (106, 'Desk Chair', 'Furniture', 199, 35);
+INSERT INTO products VALUES (107, 'Standing Desk', 'Furniture', 450, 10);
+
+-- Query all products
+SELECT * FROM products;

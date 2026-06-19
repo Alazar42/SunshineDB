@@ -1,0 +1,15 @@
+-- SunshineDB SQL File (.sun)
+-- Example 1: Creating a users table and inserting data
+
+-- Create users table
+CREATE TABLE users (id INT, name TEXT, email TEXT, age INT);
+
+-- Insert sample data
+INSERT INTO users VALUES (1, 'Alice Johnson', 'alice@example.com', 28);
+INSERT INTO users VALUES (2, 'Bob Smith', 'bob@example.com', 35);
+INSERT INTO users VALUES (3, 'Carol White', 'carol@example.com', 31);
+INSERT INTO users VALUES (4, 'David Brown', 'david@example.com', 26);
+INSERT INTO users VALUES (5, 'Eve Davis', 'eve@example.com', 29);
+
+-- Query all users
+SELECT * FROM users;
