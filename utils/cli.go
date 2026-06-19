@@ -7,11 +7,11 @@ import (
 
 // ANSI Color codes
 const (
-	ColorReset   = "\033[0m"
-	ColorBold    = "\033[1m"
-	ColorDim     = "\033[2m"
-	ColorItalic  = "\033[3m"
-	ColorBlink   = "\033[5m"
+	ColorReset  = "\033[0m"
+	ColorBold   = "\033[1m"
+	ColorDim    = "\033[2m"
+	ColorItalic = "\033[3m"
+	ColorBlink  = "\033[5m"
 
 	// Foreground colors
 	ColorBlack   = "\033[30m"
@@ -93,7 +93,7 @@ func (t *TablePrinter) Print() {
 	// Print headers
 	fmt.Print("│")
 	for i, header := range t.Headers {
-		fmt.Print(fmt.Sprintf(" %s%-*s%s ", ColorBold+ColorCyan, widths[i], header, ColorReset))
+		fmt.Printf(fmt.Sprintf(" %s%-*s%s ", ColorBold+ColorCyan, widths[i], header, ColorReset))
 		fmt.Print("│")
 	}
 	fmt.Println()
@@ -105,7 +105,7 @@ func (t *TablePrinter) Print() {
 	for _, row := range t.Rows {
 		fmt.Print("│")
 		for i, cell := range row {
-			fmt.Print(fmt.Sprintf(" %-*s ", widths[i], cell))
+			fmt.Printf(fmt.Sprintf(" %-*s ", widths[i], cell))
 			fmt.Print("│")
 		}
 		fmt.Println()
@@ -174,11 +174,12 @@ func PrintCommandHelp() {
 }
 
 func PrintRowCount(count int) {
-	if count == 0 {
+	switch count {
+	case 0:
 		fmt.Printf("%s→%s %s%d rows%s\n", ColorYellow, ColorReset, ColorDim, count, ColorReset)
-	} else if count == 1 {
+	case 1:
 		fmt.Printf("%s→%s %s%d row%s\n", ColorGreen, ColorReset, ColorDim, count, ColorReset)
-	} else {
+	default:
 		fmt.Printf("%s→%s %s%d rows%s\n", ColorGreen, ColorReset, ColorDim, count, ColorReset)
 	}
 }
